@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Découvrons le poids d'un corps</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;background:#eef3f6;color:#1b2a36;line-height:1.55}
+header{padding:20px 16px 12px;text-align:center;background:#fff;border-bottom:3px solid #0f766e}
+h1{font-size:clamp(1.25rem,4.2vw,1.8rem);margin:0;color:#0b3b4a}
+header p{margin:4px 0 0;color:#506473}
+nav{position:sticky;top:0;z-index:9;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:8px;background:#fffffff2;border-bottom:1px solid #d5e0e6}
+nav button{border:1px solid #b9c9d2;background:#fff;border-radius:20px;padding:4px 11px;font-size:.82rem;cursor:pointer;color:#0b3b4a}
+nav button:disabled{opacity:.4;cursor:not-allowed}
+nav .rs{border-color:#c2410c;color:#c2410c}
+main{max-width:960px;margin:0 auto;padding:10px 12px 60px}
+section{display:none;background:#fff;border-radius:14px;border:1px solid #d5e0e6;padding:18px;margin:14px 0;scroll-margin-top:60px}
+section.on{display:block;animation:fi .45s}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{margin:0 0 10px;font-size:1.2rem;color:#0f766e}
+.scenes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sc{text-align:center}.sc svg{width:100%;max-width:260px;height:auto;background:#f8fbfc;border:1px solid #d5e0e6;border-radius:10px}
+.cap{font-weight:700;margin-top:4px}.read{display:inline-block;margin-top:4px;padding:3px 12px;border-radius:14px;background:#e3f2ef;color:#0b3b4a;font-weight:700}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}.row>*{flex:1 1 280px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.btn{border:0;background:#0f766e;color:#fff;padding:9px 16px;border-radius:9px;font-size:.95rem;cursor:pointer}
+.btn.alt{background:#fff;color:#0f766e;border:1px solid #0f766e}.btn:disabled{opacity:.4;cursor:not-allowed}
+.q{font-weight:700;margin:14px 0 6px}
+.opt{display:block;padding:7px 10px;margin:4px 0;border:1px solid #d5e0e6;border-radius:8px;cursor:pointer}
+.opt:hover{background:#f1f7f9}
+.fb{margin:8px 0;padding:9px 12px;border-radius:8px;font-size:.95rem}
+.fb.ok{background:#dcf5e7;color:#14532d}.fb.ko{background:#fde8e1;color:#7c2d12}.fb.in{background:#e6f0fb;color:#1e3a5f}
+textarea{width:100%;min-height:70px;padding:8px;border:1px solid #b9c9d2;border-radius:8px;font:inherit}
+table{border-collapse:collapse;width:100%;max-width:520px;margin:8px 0}
+th,td{border:1px solid #c8d5dc;padding:6px 8px;text-align:center}th{background:#e3f2ef}
+td input{width:90px;padding:5px;text-align:center;border:1px solid #b9c9d2;border-radius:6px;font:inherit}
+input.ok{background:#dcf5e7;border-color:#16a34a}input.ko{background:#fde8e1;border-color:#dc2626}
+.box{border:2px solid #0f766e;background:#f1faf8;border-radius:12px;padding:14px 16px;margin:12px 0}
+.big{font-size:1.5rem;font-weight:700;text-align:center;color:#0b3b4a}
+.rev{opacity:0;animation:fi .6s forwards}
+.lg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:6px}
+input[type=range]{width:100%;accent-color:#0f766e}
+.vals{display:flex;gap:10px;flex-wrap:wrap}.vals div{flex:1 1 130px;background:#f1f7f9;border-radius:10px;padding:8px;text-align:center}.vals b{display:block;font-size:1.3rem;color:#0b3b4a}
+[hidden]{display:none!important}
+@media(max-width:560px){.scenes{gap:6px}section{padding:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.rev{opacity:1}}
+</style></head><body>
+<header><h1>Quelle est la force responsable de la chute d'un objet ?</h1><p>Simulation interactive · Gravitation universelle · Tronc Commun Scientifique</p></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#94a3b8"/><stop offset=".5" stop-color="#e2e8f0"/><stop offset="1" stop-color="#64748b"/></linearGradient></defs></svg>
+<nav id="nav"></nav>
+<main>
+<section id="s1" class="on"><h2>Étape 1 — Une force invisible ?</h2>
+<p>Observe attentivement les deux situations. Les dynamomètres ont la même échelle.</p>
+<div class="scenes"><div class="sc"><svg id="svA" viewBox="0 0 240 440"></svg><div class="cap">Situation A</div><div class="read">Indication : 0 N</div></div>
+<div class="sc"><svg id="svB" viewBox="0 0 240 440"></svg><div class="cap">Situation B</div><div class="read">Indication : 2 N</div></div></div>
+<div id="q1"></div><div id="q2"></div></section>
+
+<section id="s2"><h2>Étape 2 — Que se passe-t-il lorsque l'objet est décroché ?</h2>
+<div class="row"><div class="sc"><svg id="svA2" viewBox="0 0 240 440"></svg><div class="read" id="rdA">Indication : 2 N</div></div>
+<div><p>Clique sur le bouton pour décrocher l'objet, puis observe le ressort et le mouvement de l'objet.</p>
+<div class="btns"><button class="btn" id="drA">Décrocher l'objet</button><button class="btn alt" id="rpA">▶ Rejouer la chute</button><button class="btn alt" id="psA">⏸ Pause</button><button class="btn alt" id="rsA">↺ Réinitialiser</button></div>
+<p class="q">Le dynamomètre ne retient plus l'objet. Pourtant, celui-ci se dirige vers le sol. Quelle action peut expliquer cette chute ?</p>
+<b>Mon hypothèse :</b><textarea id="hyp" placeholder="Écris ton hypothèse ici…"></textarea>
+<div class="btns"><button class="btn" id="hypB">Valider mon hypothèse</button></div><div class="fb in" id="hypF" hidden></div></div></div></section>
+
+<section id="s3"><h2>Étape 3 — Vérifions notre hypothèse</h2>
+<div class="row"><div class="sc"><svg id="svB2" viewBox="0 0 240 440"></svg><div class="read" id="rdB">Indication : 2 N</div></div>
+<div><div class="btns"><button class="btn" id="showF">Afficher les forces</button><button class="btn alt" id="drB">Décrocher l'objet</button><button class="btn alt" id="rsB">↺ Réinitialiser</button></div>
+<p class="lg" id="legend" hidden><i style="background:#dc2626"></i>Action exercée par la Terre sur l'objet (appliquée au centre de gravité)<br><i style="background:#2563eb"></i>Action exercée par le dynamomètre sur l'objet<br><span id="lgG" hidden><i style="background:#16a34a"></i>Réaction du sol sur l'objet (après le contact)<br></span><small>Modèle simplifié : on néglige la résistance de l'air. Décroche l'objet pour comparer les deux situations.</small></p>
+<div class="fb in" id="landTxt" hidden>Même lorsqu'il est immobile sur le sol, l'objet subit toujours son poids. Le sol exerce une force vers le haut qui l'empêche de continuer à descendre.</div>
+<div id="vq" hidden><div id="v1"></div><div id="v2"></div><div id="v3"></div></div>
+<div class="fb in" id="bilan" hidden>La Terre attire l'objet, qu'il soit suspendu ou en chute. Le dynamomètre ne crée pas cette attraction : il retient l'objet en exerçant une force vers le haut. Dès qu'il ne le retient plus, l'objet tombe.</div>
+<div class="btns"><button class="btn" id="nameBtn" hidden>Découvrir le nom de cette force</button></div></div></div></section>
+
+<section id="s4"><h2>Étape 4 — Découvrons le poids d'un corps</h2>
+<div class="box"><b>Ce que nous avons découvert</b>
+<p class="rev" style="animation-delay:.2s">Au voisinage de la surface terrestre, la Terre exerce une force attractive sur chaque objet.</p>
+<p class="rev" style="animation-delay:1.4s">Cette force est appelée <b>le poids du corps</b>.</p>
+<p class="rev" style="animation-delay:2.6s">Le poids est noté <b>P</b> et s'exprime en newtons (N).</p></div>
+<div class="row rev" style="animation-delay:3.6s"><svg viewBox="0 0 170 160" style="max-width:200px"><rect x="62" y="20" width="44" height="48" rx="6" fill="#cbd5e1" stroke="#334155" stroke-width="2"/><circle cx="84" cy="44" r="3.5" fill="#dc2626"/><line x1="84" y1="44" x2="84" y2="130" stroke="#dc2626" stroke-width="4"/><polygon points="77,126 91,126 84,148" fill="#dc2626"/><text x="96" y="110" fill="#dc2626" font-size="17" font-weight="700">P⃗</text></svg>
+<ul><li><b>Point d'application :</b> centre de gravité du corps.</li><li><b>Direction :</b> verticale.</li><li><b>Sens :</b> vers le bas, en direction du centre de la Terre.</li><li><b>Intensité :</b> exprimée en newtons (N).</li></ul></div>
+<div class="btns rev" style="animation-delay:3.8s"><button class="btn" id="toExp">Passer à l'expérience</button></div></section>
+
+<section id="s5"><h2>Étape 5 — Le poids d'un objet change-t-il avec sa masse ?</h2>
+<div class="row"><div class="sc"><svg id="svM" viewBox="0 0 240 440"></svg></div>
+<div><p>Modifie la masse avec le curseur ou les boutons + et −. Rien ne change tout seul : observe le ressort, l'indication du dynamomètre et la flèche rouge.</p>
+<div class="vals"><div>Masse<b id="mv">100 g</b></div><div>Dynamomètre<b id="fv">0,98 N</b></div></div>
+<input type="range" id="mass" min="100" max="500" step="50" value="100" aria-label="Masse en grammes">
+<div class="btns"><button class="btn alt" id="mm">− 50 g</button><button class="btn alt" id="mp">+ 50 g</button></div>
+<p>Essaie au moins 3 masses différentes : <b id="cnt">1/3</b></p>
+<div class="btns"><button class="btn" id="toTable" disabled>J'ai relevé mes mesures</button></div></div></div></section>
+
+<section id="s6"><h2>Étape 6 — Construisons notre tableau d'observation</h2>
+<p>Utilise la simulation de l'étape 5 (remonte-y autant que nécessaire) puis complète le tableau. Pense à convertir les masses en kilogrammes.</p>
+<table><thead><tr><th>Masse (g)</th><th>Masse (kg)</th><th>Indication du dynamomètre (N)</th></tr></thead><tbody id="t6"></tbody></table>
+<div class="btns"><button class="btn" id="chk6">Vérifier mes mesures</button></div><div id="f6"></div></section>
+
+<section id="s7"><h2>Étape 7 — Découvrons la relation entre le poids et la masse</h2>
+<div id="q7"></div>
+<div id="b7" hidden><p class="q">Calcule le rapport P/m pour plusieurs objets, en utilisant la masse en kilogrammes.</p>
+<table><thead><tr><th>Masse (kg)</th><th>Poids (N)</th><th>Rapport P/m (N/kg)</th></tr></thead><tbody id="t7"></tbody></table>
+<div class="btns"><button class="btn" id="chk7">Vérifier mes calculs</button></div><div id="f7"></div></div>
+<div id="c7" hidden><p class="q">Que remarques-tu concernant les valeurs du rapport P/m ?</p><textarea id="cc" placeholder="Écris ta conclusion…"></textarea>
+<div class="btns"><button class="btn" id="ccB">Valider ma conclusion</button></div><div class="fb ok" id="ccF" hidden></div></div></section>
+
+<section id="s8"><h2>Étape 8 — À toi de trouver la relation !</h2>
+<p>Nous avons observé que le rapport entre le poids et la masse reste constant. Cette constante est notée <b>g</b>.</p>
+<div id="q8"></div>
+<div class="box" id="concl" hidden><b>Le poids d'un corps</b>
+<p>Le poids d'un corps est la force gravitationnelle exercée par la Terre sur ce corps, au voisinage de sa surface. Son intensité est donnée par :</p>
+<div class="big">P = m × g</div>
+<ul><li><b>P</b> : poids du corps en newtons (N).</li><li><b>m</b> : masse du corps en kilogrammes (kg).</li><li><b>g</b> : intensité de la pesanteur en N/kg.</li></ul>
+<p>Près de la surface terrestre : <b>g ≈ 9,8 N/kg</b>. Cette valeur est approximative et varie légèrement selon le lieu.</p>
+<p><small>Ne confonds pas la constante de gravitation universelle <b>G</b> avec l'intensité de la pesanteur <b>g</b>.</small></p></div></section>
+
+<section id="s9"><h2>Mini-quiz final</h2><div id="z1"></div><div id="z2"></div><div id="z3"></div><div class="fb ok" id="end" hidden>🎉 Bravo, tu as réussi tout le quiz : tu sais ce qu'est le poids et comment le calculer !</div></section>
+</main>
+<script>
+const $=i=>document.getElementById(i),Y0=58,K=26,CX=110,G=9.8;
+const f2=x=>x.toFixed(2).replace('.',','),num=v=>parseFloat(String(v).trim().replace(',','.')),hang=F=>Y0+F*K+154;
+function arrow(x,y1,y2,c){const d=y2>y1?1:-1;return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2-d*6}" stroke="${c}" stroke-width="4" stroke-linecap="round"/><polygon points="${x-7},${y2-d*10} ${x+7},${y2-d*10} ${x},${y2}" fill="${c}"/>`}
+function frame(F,o={}){
+ const x=CX,yp=Y0+F*K,hy=yp+142;
+ let s=`<rect x="0" y="412" width="240" height="28" fill="#d5dee5"/><rect x="18" y="8" width="8" height="404" fill="#94a3b8"/><rect x="2" y="406" width="40" height="8" rx="2" fill="#64748b"/><rect x="18" y="8" width="${x-18}" height="8" fill="#94a3b8"/><line x1="${x}" y1="16" x2="${x}" y2="30" stroke="#64748b" stroke-width="3"/>
+<rect x="${x-30}" y="30" width="60" height="170" rx="8" fill="#eef2f7" stroke="#475569" stroke-width="2"/><rect x="${x-8}" y="36" width="16" height="158" rx="4" fill="#fff" stroke="#cbd5e1"/>`;
+ for(let i=0;i<=10;i++){const y=Y0+i*K/2,mj=i%2===0;s+=`<line x1="${x+30}" y1="${y}" x2="${x+30-(mj?14:8)}" y2="${y}" stroke="#334155" stroke-width="${mj?2:1}"/>`;if(mj)s+=`<text x="${x+35}" y="${y+4}" font-size="12" fill="#334155">${i/2}</text>`}
+ s+=`<text x="${x+35}" y="44" font-size="12" font-weight="700" fill="#334155">N</text>`;
+ let p=`M${x} 38`;for(let i=1;i<=8;i++)p+=` L${x+(i%2?7:-7)} ${38+(yp-38)*i/8}`;
+ s+=`<path d="${p} L${x} ${yp}" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round"/><line x1="${x}" y1="${yp}" x2="${x}" y2="${hy}" stroke="#475569" stroke-width="3"/><rect x="${x-8}" y="${yp-3}" width="16" height="6" fill="#0f766e"/><line x1="${x+8}" y1="${yp}" x2="${x+30}" y2="${yp}" stroke="#0f766e" stroke-width="1.6"/><circle cx="${x}" cy="${hy+4}" r="4" fill="none" stroke="#475569" stroke-width="2"/>`;
+ if(o.top!=null){
+  if(o.hung)s+=`<line x1="${x}" y1="${hy+8}" x2="${x}" y2="${o.top}" stroke="#475569" stroke-width="2"/>`;
+  s+=`<rect x="${x-22}" y="${o.top}" width="44" height="48" rx="6" fill="url(#gr)" stroke="#334155" stroke-width="2"/>`;
+  if(o.label)s+=`<text x="${x}" y="${o.top+29}" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">${o.label}</text>`;
+  if(o.bl)s+=arrow(x,o.top,o.top-o.bl,'#2563eb');
+  if(o.rl){const L=Math.max(6,Math.min(o.rl,408-(o.top+24)));s+=arrow(x,o.top+24,o.top+24+L,'#dc2626')+`<circle cx="${x}" cy="${o.top+24}" r="3.5" fill="#dc2626"/>`;if(o.rt)s+=`<text x="${x+10}" y="${o.top+24+L}" fill="#dc2626" font-size="16" font-weight="700">${o.rt}</text>`}
+  if(o.gl)s+=arrow(x+14,410,410-o.gl,'#16a34a');
+ }
+ return s}
+function show(el,c,t){el.className='fb '+c;el.textContent=t;el.hidden=false}
+function mcq(id,d){
+ const el=$(id);
+ el.innerHTML=`<p class="q">${d.q}</p>`+d.o.map((t,i)=>`<label class="opt"><input type="radio" name="${id}" value="${i}"> <b>${'ABC'[i]}.</b> ${t}</label>`).join('')+`<button class="btn">Valider</button><div class="fb" hidden></div>`;
+ const b=el.querySelector('button'),fb=el.querySelector('.fb');
+ b.onclick=()=>{const c=el.querySelector('input:checked');if(!c)return show(fb,'in','Choisis une réponse avant de valider.');
+  if(+c.value===d.ok){show(fb,'ok','✔ '+d.okM);el.querySelectorAll('input').forEach(i=>i.disabled=true);b.disabled=true;d.done&&d.done()}
+  else show(fb,'ko','✘ '+d.ko[+c.value]+' Tu peux réessayer.')}}
+function counter(n,f){let c=0;return()=>{if(++c===n)f()}}
+const nav=$('nav'),names=['Observer','Chute','Forces','Poids','Expérience','Mesures','Relation','Formule','Quiz'];
+names.forEach((t,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+t;b.id='navEtape'+(i+1);b.disabled=i>0;b.onclick=()=>$('s'+(i+1)).scrollIntoView({behavior:'smooth'});nav.appendChild(b)});
+const rb=document.createElement('button');rb.textContent='↺ Tout recommencer';rb.className='rs';rb.onclick=()=>{if(confirm('Effacer toutes tes réponses et recommencer ?'))location.reload()};nav.appendChild(rb);
+function unlock(n){$('s'+n).classList.add('on');$('navEtape'+n).disabled=false;setTimeout(()=>$('s'+n).scrollIntoView({behavior:'smooth'}),60)}
+
+// Étape 1
+$('svA').innerHTML=frame(0);$('svB').innerHTML=frame(2,{top:hang(2),hung:1});
+const d1=counter(2,()=>unlock(2));
+mcq('q1',{q:`Question 1 : Que remarques-tu lorsque l'on accroche l'objet au dynamomètre ?`,o:[`Le ressort s'allonge.`,`Le ressort se raccourcit.`,`Le ressort ne change pas.`],ok:0,okM:`Le ressort s'allonge : quelque chose le tire vers le bas quand l'objet est accroché.`,ko:['',`Compare les deux ressorts : celui de la situation B est plus long.`,`Regarde l'indicateur : il n'est pas à la même graduation en A et en B.`],done:d1});
+mcq('q2',{q:`Question 2 : Qu'indique le dynamomètre lorsqu'un objet est suspendu ?`,o:[`Une masse en kilogrammes.`,`Une force en newtons.`,`Une distance en mètres.`],ok:1,okM:`Le dynamomètre mesure une force, exprimée en newtons (N).`,ko:[`L'échelle est graduée en N, pas en kg : une masse se mesure avec une balance.`,'',`Le ressort s'allonge, mais l'échelle est graduée en N et non en mètres.`],done:d1});
+
+// Scène de chute
+function Scene(p){
+ const sv=$('sv'+p+'2'),rd=$('rd'+p),S={forces:false,dropped:false},g=160,H=100;let st='hung',t=0,last=0,raf=0;
+ function draw(){
+  const fall=Math.min(.5*g*t*t,H),F=st==='hung'?2:Math.max(0,2*(1-t/.25)),o={top:hang(2)+fall,hung:st==='hung'};
+  if(S.forces){o.rl=20;if(st==='hung')o.bl=20;if(st==='landed')o.gl=20}
+  const lg=$('lgG'),lt=$('landTxt');if(lg&&p==='B'){lg.hidden=!(S.forces&&st==='landed');lt.hidden=lg.hidden}
+  sv.innerHTML=frame(F,o);rd.textContent='Indication : '+(F<.05?'0':String(+F.toFixed(1)).replace('.',','))+' N'}
+ function step(ts){if(st!=='falling')return;t+=Math.min(.05,(ts-last)/1000);last=ts;
+  if(.5*g*t*t>=H){t=Math.sqrt(2*H/g);st='landed';draw();return}draw();raf=requestAnimationFrame(step)}
+ function drop(){if(st!=='hung')return;st='falling';t=0;S.dropped=true;last=performance.now();raf=requestAnimationFrame(step)}
+ function reset(){cancelAnimationFrame(raf);st='hung';t=0;const ps=$('ps'+p);if(ps)ps.textContent='⏸ Pause';draw()}
+ const b=(i,f)=>{const e=$(i);if(e)e.onclick=f};
+ b('dr'+p,drop);b('rs'+p,reset);b('rp'+p,()=>{reset();drop()});
+ b('ps'+p,()=>{const e=$('ps'+p);if(st==='falling'){st='paused';cancelAnimationFrame(raf);e.textContent='▶ Reprendre'}else if(st==='paused'){st='falling';last=performance.now();raf=requestAnimationFrame(step);e.textContent='⏸ Pause'}});
+ S.draw=draw;draw();return S}
+const SA=Scene('A'),SB=Scene('B');
+
+// Étape 2
+$('hypB').onclick=()=>{const v=$('hyp').value.trim(),f=$('hypF');
+ if(!SA.dropped)return show(f,'in',`Décroche d'abord l'objet pour observer la chute.`);
+ if(v.length<4)return show(f,'in','Écris ton hypothèse avant de la valider.');
+ show(f,'in',`Hypothèse enregistrée : « ${v} ». Voyons maintenant si elle se vérifie.`);unlock(3)};
+
+// Étape 3
+$('showF').onclick=()=>{SB.forces=true;SB.draw();$('legend').hidden=false;$('vq').hidden=false;$('showF').disabled=true};
+const d3=counter(3,()=>{$('bilan').hidden=false;$('nameBtn').hidden=false});
+mcq('v1',{q:'Question 1 : Quelle force agit sur l\'objet même lorsqu\'il est immobile ?',o:[`L'attraction exercée par la Terre.`,`Aucune force : il est immobile.`,`Une force créée par le dynamomètre.`],ok:0,okM:`La Terre attire l'objet en permanence, même quand il est suspendu.`,ko:['',`Immobile ne veut pas dire sans force : les deux flèches se compensent.`,`Le dynamomètre retient l'objet, il ne crée pas l'attraction de la Terre.`],done:d3});
+mcq('v2',{q:`Question 2 : Quelle est la direction et le sens de l'action de la Terre ?`,o:['Verticale, vers le bas.','Verticale, vers le haut.','Horizontale.'],ok:0,okM:`La flèche rouge est verticale et dirigée vers le bas (vers le centre de la Terre).`,ko:['',`Vers le haut, c'est l'action du dynamomètre (flèche bleue).`,`Observe la chute : l'objet descend à la verticale.`],done:d3});
+mcq('v3',{q:`Question 3 : Pourquoi l'objet tombe-t-il lorsqu'il n'est plus retenu ?`,o:[`Le dynamomètre le repousse.`,`La Terre continue de l'attirer et rien ne le retient plus.`,`Plus aucune force n'agit sur lui.`],ok:1,okM:`L'attraction terrestre continue pendant la chute.`,ko:[`Le dynamomètre exerçait une force vers le haut ; il ne pousse pas vers le bas.`,'',`Il reste la flèche rouge : l'action de la Terre ne s'arrête jamais.`],done:d3});
+$('nameBtn').onclick=()=>unlock(4);$('toExp').onclick=()=>unlock(5);
+
+// Étape 5
+let m=100,dF=m*G/1000,tF=dF;const seen=new Set();
+function drawM(){$('svM').innerHTML=frame(dF,{top:hang(dF),hung:1,label:m+' g',rl:10+dF*6,rt:'P⃗'})}
+let tk=0;function tick(){cancelAnimationFrame(tk);dF+=(tF-dF)*.3;if(Math.abs(tF-dF)<.003)dF=tF;drawM();if(dF!==tF)tk=requestAnimationFrame(tick)}
+function setM(v){m=Math.max(100,Math.min(500,v));$('mass').value=m;tF=m*G/1000;seen.add(m);$('mv').textContent=m+' g';$('fv').textContent=f2(tF)+' N';$('cnt').textContent=Math.min(seen.size,3)+'/3';$('toTable').disabled=seen.size<3;tick()}
+$('mass').oninput=e=>setM(+e.target.value);$('mm').onclick=()=>setM(m-50);$('mp').onclick=()=>setM(m+50);
+$('toTable').onclick=()=>unlock(6);drawM();seen.add(100);
+
+// Étape 6
+const mk=(e,ok)=>e.className=ok?'ok':'ko',R6=[100,200,300,400];
+$('t6').innerHTML=R6.map((g,i)=>`<tr><td>${g}</td><td><input id="mesureKg${i}" inputmode="decimal" autocomplete="off"></td><td><input id="mesureN${i}" inputmode="decimal" autocomplete="off"></td></tr>`).join('');
+$('chk6').onclick=()=>{const msg=new Set();let all=true;
+ R6.forEach((g,i)=>{const kk=Math.abs(num($('mesureKg'+i).value)-g/1000)<5e-4,nn=Math.abs(num($('mesureN'+i).value)-g*G/1000)<.006;mk($('mesureKg'+i),kk);mk($('mesureN'+i),nn);
+  if(!kk)msg.add(`Pour passer des grammes aux kilogrammes, divise par 1000 (1 kg = 1000 g).`);if(!nn)msg.add(`Ligne ${g} g : place le curseur sur ${g} g dans l'étape 5 et relis l'indication du dynamomètre.`);all=all&&kk&&nn});
+ const f=$('f6');if(all){f.innerHTML='<div class="fb ok">✔ Toutes tes mesures sont correctes. Compare maintenant masse et poids.</div>';unlock(7)}
+ else f.innerHTML=[...msg].map(t=>`<div class="fb ko">✘ ${t}</div>`).join('')};
+
+// Étape 7
+mcq('q7',{q:'Que remarques-tu lorsque la masse double ?',o:['Le poids double.','Le poids est divisé par deux.','Le poids reste constant.'],ok:0,okM:`Quand la masse passe de 0,1 kg à 0,2 kg, le poids passe de 0,98 N à 1,96 N : il double aussi.`,ko:['',`Compare 100 g (0,98 N) et 200 g (1,96 N) : le poids augmente.`,`Compare 100 g et 200 g : l'indication du dynamomètre change.`],done:()=>$('b7').hidden=false});
+const R7=[[.1,.98],[.2,1.96],[.3,2.94]];
+$('t7').innerHTML=R7.map((r,i)=>`<tr><td>${String(r[0]).replace('.',',')}</td><td>${f2(r[1])}</td><td><input id="rapport${i}" inputmode="decimal" autocomplete="off"></td></tr>`).join('');
+$('chk7').onclick=()=>{let all=true;R7.forEach((r,i)=>{const ok=Math.abs(num($('rapport'+i).value)-9.8)<.05;mk($('rapport'+i),ok);all=all&&ok});
+ $('f7').innerHTML=all?'<div class="fb ok">✔ Tous les rapports P/m sont corrects. Leur unité est le N/kg.</div>':'<div class="fb ko">✘ Divise le poids par la masse en kilogrammes, par exemple 0,98 ÷ 0,1. Vérifie ta division.</div>';if(all)$('c7').hidden=false};
+$('ccB').onclick=()=>{const v=$('cc').value.trim(),f=$('ccF');if(v.length<4)return show(f,'in','Écris ta conclusion avant de valider.');
+ show(f,'ok',`Tu as écrit : « ${v} ». Les trois rapports valent 9,8 N/kg : P/m est constant, donc le poids est proportionnel à la masse.`);unlock(8)};
+
+// Étape 8
+mcq('q8',{q:'À ton avis, quelle relation permet de calculer le poids P à partir de la masse m et de g ?',o:['P = m + g','P = m × g','P = m / g'],ok:1,okM:`Si le rapport P/m est constant et vaut g, alors P = m × g.`,ko:[`On ne peut pas additionner une masse (kg) et une intensité de pesanteur (N/kg). Teste avec m = 0,1 kg et g = 9,8 N/kg : tu dois retrouver 0,98 N.`,'',`Teste avec m = 0,1 kg et g = 9,8 N/kg : le poids doit valoir 0,98 N. Que donne 0,1 ÷ 9,8 ?`],done:()=>{$('concl').hidden=false;unlock(9)}});
+
+// Quiz
+const dq=counter(3,()=>$('end').hidden=false);
+mcq('z1',{q:'Question 1 : Quelle grandeur mesure un dynamomètre lorsqu\'un objet est suspendu et immobile ?',o:['Sa masse.','Son poids.','Son volume.'],ok:1,okM:`Immobile, l'objet est en équilibre : l'indication correspond à l'intensité de son poids.`,ko:[`La masse se mesure avec une balance, en kg.`,'',`Un dynamomètre mesure une force, pas un volume.`],done:dq});
+mcq('z2',{q:'Question 2 : Un objet a une masse de 2 kg. Son poids sur Terre, avec g = 9,8 N/kg, vaut :',o:['4,9 N.','19,6 N.','11,8 N.'],ok:1,okM:`P = m × g = 2 × 9,8 = 19,6 N.`,ko:[`Tu as sans doute divisé 9,8 par 2. Il faut multiplier : P = 2 × 9,8.`,'',`Tu as sans doute additionné 2 et 9,8. Il faut multiplier : P = m × g.`],done:dq});
+mcq('z3',{q:'Question 3 : Si la masse d\'un objet double au même endroit, que devient son poids ?',o:['Il double.','Il diminue de moitié.','Il reste constant.'],ok:0,okM:`P = m × g avec g constant : P est proportionnel à m.`,ko:['',`Le poids est proportionnel à la masse : si m augmente, P augmente.`,`Seule g resterait constante ; le poids dépend de la masse.`],done:dq});
+</script></body></html>

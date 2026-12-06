@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>L'intensité du courant électrique</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #3b82f6;
+      --accent: #f59e0b;
+      --accent-bright: #fbbf24;
+      --bg-light: #f8fafc;
+      --card-bg: #ffffff;
+      --text-dark: #0f172a;
+      --text-muted: #475569;
+      --success: #10b981;
+      --error: #ef4444;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      line-height: 1.6;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      padding: 28px;
+      border: 1px solid var(--border);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      color: var(--primary);
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    /* Message guide */
+    .info-box {
+      background-color: #eff6ff;
+      border-left: 4px solid var(--primary-light);
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 1.05rem;
+      color: var(--primary);
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+
+    /* Zone interactive Simulation */
+    .sim-container {
+      position: relative;
+      background: #f1f5f9;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+    }
+
+    /* Contrôles */
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .control-card {
+      background: #f8fafc;
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      background: var(--primary-light);
+      color: white;
+      border: none;
+      padding: 14px 20px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      width: 100%;
+      text-align: center;
+    }
+
+    .btn:hover {
+      background: var(--primary);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-quiz {
+      background: #ffffff;
+      color: var(--primary);
+      border: 2px solid var(--primary-light);
+    }
+
+    .btn-quiz:hover {
+      background: #eff6ff;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    input[type=range] {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: #cbd5e1;
+      outline: none;
+      accent-color: var(--primary-light);
+      cursor: pointer;
+    }
+
+    /* Compteur et Formules */
+    .stats-card {
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      padding: 16px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      text-align: center;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #92400e;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: #78350f;
+    }
+
+    /* Section Quiz Ampèremètre */
+    .quiz-section {
+      background: #ffffff;
+      border: 2px dashed var(--primary-light);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+    }
+
+    .quiz-title {
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quiz-options {
+      display: flex;
+      gap: 12px;
+    }
+
+    .quiz-feedback {
+      margin-top: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    /* À Retenir */
+    .retenir-box {
+      background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+      color: white;
+      padding: 20px 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.2);
+    }
+
+    .retenir-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent-bright);
+    }
+
+    .retenir-list {
+      margin-left: 20px;
+    }
+
+    .retenir-list li {
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      .container { padding: 16px; }
+      .quiz-options { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>L'intensité du courant électrique</h1>
+      <p class="subtitle">Sciences Physiques • Collège / Lycée</p>
+    </header>
+
+    <div class="info-box" id="infoBox">
+      ⚡ Ferme le circuit pour observer la circulation des charges.
+    </div>
+
+    <div class="sim-container">
+      <canvas id="circuitCanvas" width="800" height="400"></canvas>
+    </div>
+
+    <div class="controls">
+      <div class="control-card">
+        <button class="btn" id="toggleSwitchBtn">Fermer le circuit</button>
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Intensité (I)</span>
+            <span id="intensityVal">I = 1,0 A</span>
+          </div>
+          <input type="range" id="intensitySlider" min="0.5" max="3" step="0.5" value="1" disabled>
+        </div>
+      </div>
+
+      <div class="stats-card">
+        <div class="stat-item">
+          <span class="stat-value" id="counterVal">0</span>
+          <span class="stat-label">Charges / seconde</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="formulaVal">I = 1,0 A</span>
+          <span class="stat-label">Intensité du courant</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz Ampèremètre -->
+    <div class="quiz-section">
+      <div class="quiz-title">
+        <span>🔌</span> Mesure de l'intensité : Comment brancher l'ampèremètre ?
+      </div>
+      <p style="margin-bottom: 12px; font-size: 0.95rem; color: var(--text-muted);">
+        L'ampèremètre mesure le débit de charges traversant le composant.
+      </p>
+      <div class="quiz-options">
+        <button class="btn btn-quiz" id="btnSerie">En série ✅</button>
+        <button class="btn btn-quiz" id="btnDerivation">En dérivation ❌</button>
+      </div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+    </div>
+
+    <!-- À retenir -->
+    <div class="retenir-box">
+      <div class="retenir-title">📌 À retenir</div>
+      <ul class="retenir-list">
+        <li><strong>Débit :</strong> L'intensité du courant électrique indique le débit de charges électriques qui circulent dans le circuit.</li>
+        <li><strong>Symbole & Unité :</strong> Elle se note <strong>I</strong> et se mesure en <strong>ampères (A)</strong>.</li>
+        <li><strong>Appareil de mesure :</strong> Elle se mesure avec un <strong>ampèremètre branché en série</strong> dans le circuit.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // Éléments DOM
+    const canvas = document.getElementById('circuitCanvas');
+    const ctx = canvas.getContext('2d');
+    const toggleSwitchBtn = document.getElementById('toggleSwitchBtn');
+    const intensitySlider = document.getElementById('intensitySlider');
+    const intensityVal = document.getElementById('intensityVal');
+    const counterVal = document.getElementById('counterVal');
+    const formulaVal = document.getElementById('formulaVal');
+    const infoBox = document.getElementById('infoBox');
+    const btnSerie = document.getElementById('btnSerie');
+    const btnDerivation = document.getElementById('btnDerivation');
+    const quizFeedback = document.getElementById('quizFeedback');
+
+    // État du circuit
+    let isClosed = false;
+    let intensityFactor = 1; // 0.5 à 3
+    let showAmmeter = false;
+
+    // Définition du chemin du circuit fermé (rectangle arrondi)
+    const paddingX = 120;
+    const paddingY = 80;
+    const width = 800;
+    const height = 400;
+
+    const path = [
+      { x: paddingX, y: paddingY }, // Coin haut-gauche
+      { x: width - paddingX, y: paddingY }, // Coin haut-droite
+      { x: width - paddingX, y: height - paddingY }, // Coin bas-droite
+      { x: paddingX, y: height - paddingY } // Coin bas-gauche
+    ];
+
+    // Particules (Charges électriques)
+    const numParticles = 36;
+    let particles = [];
+
+    function initParticles() {
+      particles = [];
+      const totalLength = 2 * (width - 2 * paddingX) + 2 * (height - 2 * paddingY);
+      const step = totalLength / numParticles;
+
+      for (let i = 0; i < numParticles; i++) {
+        particles.push({
+          distance: i * step,
+          speed: 1.5
+        });
+      }
+    }
+
+    // Calcul de position sur le rectangle
+    function getPointAtDistance(dist) {
+      const topW = width - 2 * paddingX;
+      const rightH = height - 2 * paddingY;
+      const botW = topW;
+      const leftH = rightH;
+      const total = 2 * (topW + rightH);
+
+      let d = (dist % total + total) % total;
+
+      if (d < topW) {
+        return { x: paddingX + d, y: paddingY };
+      }
+      d -= topW;
+      if (d < rightH) {
+        return { x: width - paddingX, y: paddingY + d };
+      }
+      d -= rightH;
+      if (d < botW) {
+        return { x: width - paddingX - d, y: height - paddingY };
+      }
+      d -= botW;
+      return { x: paddingX, y: height - paddingY - d };
+    }
+
+    // Compteur de passages
+    let passedCount = 0;
+    let lastResetTime = Date.now();
+    let currentFpsRate = 0;
+
+    function drawCircuit() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Fils électriques
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "#94a3b8";
+      ctx.beginPath();
+      ctx.moveTo(path[0].x, path[0].y);
+      ctx.lineTo(path[1].x, path[1].y);
+      ctx.lineTo(path[2].x, path[2].y);
+      ctx.lineTo(path[3].x, path[3].y);
+      ctx.closePath();
+      ctx.stroke();
+
+      // 1. Pile (au centre du fil du haut)
+      const batteryX = width / 2;
+      const batteryY = paddingY;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(batteryX - 35, batteryY - 20, 70, 40);
+
+      // Borne + / -
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(batteryX - 25, batteryY - 15, 10, 30); // Borne +
+      ctx.fillStyle = "#1e293b";
+      ctx.fillRect(batteryX + 15, batteryY - 15, 10, 30); // Borne -
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 14px sans-serif";
+      ctx.fillText("+", batteryX - 22, batteryY - 22);
+      ctx.fillText("-", batteryX + 18, batteryY - 22);
+      ctx.fillText("Pile", batteryX - 12, batteryY + 35);
+
+      // 2. Interrupteur (branche de droite)
+      const switchX = width - paddingX;
+      const switchY = height / 2;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(switchX - 20, switchY - 30, 40, 60);
+
+      ctx.fillStyle = "#1e3a8a";
+      ctx.beginPath();
+      ctx.arc(switchX, switchY - 20, 5, 0, Math.PI * 2);
+      ctx.arc(switchX, switchY + 20, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#1e3a8a";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(switchX, switchY + 20);
+      if (isClosed) {
+        ctx.lineTo(switchX, switchY - 20);
+      } else {
+        ctx.lineTo(switchX + 22, switchY - 10); // Ouvert
+      }
+      ctx.stroke();
+
+      // 3. Lampe (branche du bas)
+      const lampX = width / 2;
+      const lampY = height - paddingY;
+      
+      // Halo lumineux si fermé
+      if (isClosed) {
+        const glowRadius = 20 + intensityFactor * 12;
+        const gradient = ctx.createRadialGradient(lampX, lampY, 5, lampX, lampY, glowRadius);
+        gradient.addColorStop(0, 'rgba(253, 224, 71, 0.9)');
+        gradient.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(lampX, lampY, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(lampX, lampY, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Croix de la lampe
+      ctx.beginPath();
+      ctx.moveTo(lampX - 12, lampY - 12);
+      ctx.lineTo(lampX + 12, lampY + 12);
+      ctx.moveTo(lampX + 12, lampY - 12);
+      ctx.lineTo(lampX - 12, lampY + 12);
+      ctx.stroke();
+
+      // 4. Section de fil mise en évidence (fil gauche)
+      const sectionX = paddingX;
+      const sectionY = height / 2;
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 12;
+      ctx.beginPath();
+      ctx.moveTo(sectionX, sectionY - 30);
+      ctx.lineTo(sectionX, sectionY + 30);
+      ctx.stroke();
+
+      // Étiquette Section
+      ctx.fillStyle = "#d97706";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText("Section de comptage", sectionX - 120, sectionY + 5);
+
+      // 5. Ampèremètre (si activé)
+      if (showAmmeter) {
+        const ammeterX = paddingX + 120;
+        const ammeterY = height - paddingY;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(ammeterX, ammeterY, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#1e3a8a";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = "#1e3a8a";
+        ctx.font = "bold 16px sans-serif";
+        ctx.fillText("A", ammeterX - 6, ammeterY + 5);
+      }
+
+      // 6. Animation des particules (charges -)
+      if (isClosed) {
+        const topW = width - 2 * paddingX;
+        const rightH = height - 2 * paddingY;
+        const botW = topW;
+        const total = 2 * (topW + rightH);
+
+        // Position de la section en terme de distance sur le chemin
+        const sectionDist = topW + rightH + botW + (rightH / 2);
+
+        particles.forEach(p => {
+          const prevDist = p.distance;
+          p.distance += p.speed * intensityFactor;
+
+          // Vérifier passage dans la section
+          if (prevDist % total < sectionDist && p.distance % total >= sectionDist) {
+            passedCount++;
+          }
+
+          const pt = getPointAtDistance(p.distance);
+
+          // Dessin de la charge négative (Electron)
+          ctx.fillStyle = "#3b82f6";
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 7, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 10px sans-serif";
+          ctx.fillText("-", pt.x - 2, pt.y + 3);
+        });
+      }
+
+      // Calcul des charges par seconde
+      const now = Date.now();
+      if (now - lastResetTime >= 1000) {
+        currentFpsRate = passedCount;
+        passedCount = 0;
+        lastResetTime = now;
+        if (isClosed) {
+          counterVal.textContent = Math.round(currentFpsRate * intensityFactor * 4);
+        }
+      }
+    }
+
+    function animate() {
+      drawCircuit();
+      requestAnimationFrame(animate);
+    }
+
+    // Interaction : Interrupteur
+    toggleSwitchBtn.addEventListener('click', () => {
+      isClosed = !isClosed;
+      toggleSwitchBtn.textContent = isClosed ? "Ouvrir le circuit" : "Fermer le circuit";
+      toggleSwitchBtn.style.background = isClosed ? "#dc2626" : "var(--primary-light)";
+      intensitySlider.disabled = !isClosed;
+
+      if (isClosed) {
+        infoBox.innerHTML = " Les charges électriques se déplacent dans le circuit. Le nombre de charges qui traverse la section pendant une durée donnée caractérise le <strong>débit de charges</strong>.";
+        infoBox.style.backgroundColor = "#fef3c7";
+        infoBox.style.borderColor = "#f59e0b";
+        infoBox.style.color = "#92400e";
+      } else {
+        infoBox.innerHTML = "⚡ Ferme le circuit pour observer la circulation des charges.";
+        infoBox.style.backgroundColor = "#eff6ff";
+        infoBox.style.borderColor = "var(--primary-light)";
+        infoBox.style.color = "var(--primary)";
+        counterVal.textContent = "0";
+      }
+    });
+
+    // Interaction : Curseur d'intensité
+    intensitySlider.addEventListener('input', (e) => {
+      intensityFactor = parseFloat(e.target.value);
+      const intensityAmpere = (intensityFactor * 1.0).toFixed(1);
+      
+      intensityVal.textContent = `I = ${intensityAmpere.replace('.', ',')} A`;
+      formulaVal.textContent = `I = ${intensityAmpere.replace('.', ',')} A`;
+
+      if (intensityFactor > 1.5) {
+        infoBox.innerHTML = "⚡ <strong>Forte intensité :</strong> Davantage de charges traversent la section pendant le même temps → Le débit de charges augmente !";
+      } else {
+        infoBox.innerHTML = "⚡ <strong>Faible intensité :</strong> Peu de charges traversent la section pendant un même temps.";
+      }
+    });
+
+    // Quiz Ampèremètre
+    btnSerie.addEventListener('click', () => {
+      showAmmeter = true;
+      quizFeedback.textContent = " Correct ! L'ampèremètre se branche en série dans le circuit pour mesurer le débit de charges.";
+      quizFeedback.style.color = "var(--success)";
+    });
+
+    btnDerivation.addEventListener('click', () => {
+      quizFeedback.textContent = "❌ Incorrect. En dérivation, cela créerait un court-circuit ! L'ampèremètre doit être traversé par le courant, donc branché en série.";
+      quizFeedback.style.color = "var(--error)";
+    });
+
+    // Initialisation
+    initParticles();
+    animate();
+  </script>
+</body>
+</html>

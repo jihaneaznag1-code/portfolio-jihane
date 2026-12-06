@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le poids d'un corps est-il identique partout ?</title>
+<style>
+:root{--ink:#1f2a44;--mut:#5b6b88;--ac:#3b6fd4;--ok:#1e8e5a;--ko:#c0392b}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,Segoe UI,sans-serif;background:#f4f8fc;color:var(--ink)}
+header{padding:14px 12px 4px;text-align:center}h1{font-size:1.2rem;margin:0 0 6px}h2{font-size:1.15rem;margin:0 0 8px}
+.tabs,.pills,.row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:3px 8px}
+.col{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+button{min-height:44px;font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;background:var(--ac);color:#fff}
+button.sec{background:#e3ebf8;color:var(--ink)}button:disabled{opacity:.4;cursor:not-allowed}
+.pills button{font-size:.82rem;padding:4px 9px;min-height:36px}button.on{outline:3px solid #9db8ee}
+.col button{text-align:left}button.good{background:#d7f3e5;color:#0b5d38;outline:2px solid var(--ok)}button.bad{background:#fde1dd;color:#8a1f13;outline:2px solid var(--ko)}
+main{max-width:760px;margin:6px auto;padding:0 12px 40px}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px #1f2a4414;margin-bottom:12px}
+svg{width:100%;max-height:340px;display:block;border-radius:12px}
+.mut{color:var(--mut);font-size:.9rem}.ro{background:#eef3fb;border-radius:10px;padding:10px;margin:8px 0}
+.fb{padding:8px 10px;border-radius:8px;margin:6px 0;font-size:.95rem}.fb.good{background:#e3f6ec;color:#0b5d38}.fb.bad{background:#fdebe8;color:#8a1f13}
+.concl{background:#fff8e1;border-left:5px solid #f5b301;padding:10px 14px;border-radius:8px;margin-top:12px}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #cfd9ea;padding:6px;text-align:center}th{background:#eef3fb}
+input[type=text],input:not([type]),select{font:inherit;padding:5px;border:1px solid #9db0d0;border-radius:6px}
+input.good{border-color:var(--ok);background:#e3f6ec}input.bad{border-color:var(--ko);background:#fdebe8}
+input[type=range]{width:100%}.f{font-size:1.15rem;text-align:center;margin:6px 0}
+</style></head><body>
+<header><h1>Le poids d'un corps est-il identique partout ?</h1><div class="tabs" id="tabs"></div><div class="pills" id="pills"></div></header>
+<main><div id="st"></div><div class="row" id="nx"></div></main>
+<script>
+const $=s=>document.querySelector(s),G={T:9.8,L:1.6,S:274},NM={T:'Terre',L:'Lune',S:'Soleil'},RT=6371,LBL={T:'Sur la Terre',L:'Sur la Lune',S:'Sur le Soleil'};
+const fr=(x,d=1)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const g2=h=>9.8*(RT/(RT+h))**2;
+const mk=(t,x,c,f)=>{const e=document.createElement(t);e.innerHTML=x;if(c)e.className=c;if(f)e.onclick=f;return e};
+let cur=0,done=new Set(),S={};
+const ok=i=>i==0||done.has(i-1);
+function go(i){cur=i;render()}
+function render(){chrome();steps[cur].r($('#st'))}
+function fin(){done.add(cur);chrome()}
+function chrome(){
+ const e=steps[cur].e,fi=[0,5,10];
+ $('#tabs').innerHTML='';['Enquête 1','Enquête 2','Synthèse'].forEach((n,k)=>{const b=mk('button',n,k==e?'':'sec',()=>go(fi[k]));b.disabled=!ok(fi[k]);$('#tabs').append(b)});
+ $('#pills').innerHTML='';steps.forEach((s,i)=>{if(s.e!=e||e==2)return;const b=mk('button',(done.has(i)?'✓ ':'')+s.n,'sec'+(i==cur?' on':''),()=>go(i));b.disabled=!ok(i);$('#pills').append(b)});
+ $('#nx').innerHTML='';if(done.has(cur)&&cur<steps.length-1)$('#nx').append(mk('button','Continuer →','',()=>go(cur+1)));
+}
+/* ---------- briques génériques ---------- */
+const hyp=(key,title,q,opts,pre)=>el=>{const s=S[key]=S[key]||{c:null,t:''};
+ el.innerHTML=`<div class=card><h2>${title}</h2>${pre||''}<p><b>${q}</b></p><div class=col id=ho></div><p>Mon hypothèse : <input id=ht style="width:100%" placeholder="Écris ton hypothèse en une phrase…" maxlength=200></p><button id=hv>Valider mon hypothèse</button><p id=hm class=mut></p></div>`;
+ opts.forEach((o,j)=>$('#ho').append(mk('button','ABC'[j]+'. '+o,'sec'+(s.c===j?' on':''),()=>{s.c=j;s.t=$('#ht').value;render()})));
+ const okH=()=>$('#hv').disabled=s.c===null||!s.t.trim();$('#ht').value=s.t;$('#ht').oninput=()=>{s.t=$('#ht').value;okH()};okH();
+ $('#hv').onclick=()=>{done.add(cur);render()};
+ if(done.has(cur))$('#hm').textContent="Ton hypothèse est enregistrée. Réalise maintenant l'expérience pour la vérifier !";};
+const quiz=(key,qs)=>el=>{S[key]=S[key]||{};el.innerHTML='<div class=card><h2>Questions de réflexion</h2></div>';const c=el.firstChild;
+ qs.forEach((q,i)=>{const d=mk('div','<p><b>'+(i+1)+'.</b> '+q.q+'</p>');const a=S[key][i];
+  q.o.forEach((o,j)=>{const b=mk('button','ABC'[j]+'. '+o,'sec',()=>{if(a===q.ok)return;S[key][i]=j;if(qs.every((x,k)=>S[key][k]===x.ok))done.add(cur);render()});
+   if(a===j)b.className=j===q.ok?'good':'bad';d.append(b);d.append(' ')});
+  if(a!==undefined)d.append(mk('div',a===q.ok?'✔ '+q.g:'✘ '+q.b+' Essaie une autre réponse !','fb '+(a===q.ok?'good':'bad')));
+  d.style.marginBottom='14px';c.append(d)})};
+const tbl=(key,title,head,rows,btn,hint)=>el=>{S[key]=S[key]||{};
+ el.innerHTML=`<div class=card><h2>${title}</h2><div style="overflow-x:auto"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr>${r.c.map(x=>`<td>${x}</td>`).join('')}${r.a.map((_,j)=>`<td><input inputmode=decimal size=6 data-k="${i}_${j}" value="${S[key][i+'_'+j]||''}"></td>`).join('')}</tr>`).join('')}</table></div><p><button id=tv>${btn}</button></p><div id=tf></div></div>`;
+ const ins=[...el.querySelectorAll('input')];ins.forEach(n=>n.oninput=()=>S[key][n.dataset.k]=n.value);
+ $('#tv').onclick=()=>{let bad=[];rows.forEach((r,i)=>{let w=0;r.a.forEach((a,j)=>{const n=el.querySelector(`[data-k="${i}_${j}"]`),v=parseFloat((n.value||'').replace(',','.'));const g=Math.abs(v-a)<=r.t[j];n.className=g?'good':'bad';if(!g)w=1});if(w)bad.push(r.c[0])});
+  if(!bad.length){done.add(cur);$('#tf').innerHTML='<div class="fb good">✔ Bravo, toutes tes mesures sont correctes !</div>';chrome()}
+  else $('#tf').innerHTML=bad.map(b=>`<div class="fb bad">✘ Ligne « ${b} » : vérifie tes valeurs. ${hint}</div>`).join('')};};
+const fill=(key,title,intro,text,ans,opts,concl)=>el=>{const s=S[key]=S[key]||[];let n=0;
+ const html=text.split('__').map((t,i,a)=>t+(i<a.length-1?`<select data-i="${n++}"><option value="">…</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select>`:'')).join('');
+ el.innerHTML=`<div class=card><h2>${title}</h2><p class=mut>${intro}</p><p style="line-height:2.2">${html}</p><button id=fv>Vérifier</button><div id=ff></div>${done.has(cur)?'<div class=concl>'+concl+'</div>':''}</div>`;
+ el.querySelectorAll('select').forEach(x=>{x.value=s[x.dataset.i]||'';x.onchange=()=>s[x.dataset.i]=x.value});
+ $('#fv').onclick=()=>{let w=[];el.querySelectorAll('select').forEach(x=>{const g=x.value===ans[x.dataset.i];x.style.borderColor=g?'#1e8e5a':'#c0392b';if(!g)w.push(+x.dataset.i+1)});
+  if(!w.length){done.add(cur);render()}else $('#ff').innerHTML=`<div class="fb bad">✘ Relis tes observations : le(s) mot(s) n° ${w.join(', ')} ne conviennent pas. Tu peux modifier et revérifier.</div>`};
+ if(done.has(cur))$('#ff').innerHTML='<div class="fb good">✔ Texte complété correctement !</div>';};
+/* ---------- visuels ---------- */
+function sv1(k){
+ const P=2*G[k],len=1.6*(12+22*Math.log10(1+P)),tip=108+len,bg={T:'#cfe8ff',L:'#0f1426',S:'#3a1a0a'}[k],rc={T:'#d62828',L:'#ff6b6b',S:'#ff6b4a'}[k];
+ const pl={T:'<ellipse cx="200" cy="765" rx="700" ry="500" fill="#2f7fd0"/><g clip-path="url(#c1)"><ellipse cx="160" cy="288" rx="70" ry="8" fill="#4caf50"/><ellipse cx="310" cy="290" rx="50" ry="7" fill="#4caf50"/><ellipse cx="240" cy="283" rx="40" ry="4" fill="#fff" opacity=".7"/></g>',
+  L:'<ellipse cx="200" cy="765" rx="700" ry="500" fill="#b9b9c0"/><circle cx="230" cy="286" r="9" fill="#9a9aa2"/><circle cx="320" cy="284" r="6" fill="#9a9aa2"/><circle cx="30" cy="290" r="10" fill="#9a9aa2"/><circle cx="360" cy="296" r="12" fill="#9a9aa2"/>',
+  S:'<ellipse cx="200" cy="765" rx="730" ry="520" fill="#ff9a00" opacity=".35"/><ellipse cx="200" cy="765" rx="700" ry="500" fill="url(#sg)"/>'}[k];
+ const st=k=='L'?'<circle cx="40" cy="30" r="1.5" fill="#fff"/><circle cx="330" cy="110" r="1.5" fill="#fff"/><circle cx="150" cy="60" r="1" fill="#fff"/><circle cx="375" cy="150" r="1.5" fill="#fff"/><circle cx="20" cy="150" r="1" fill="#fff"/>':'';
+ const sup=k=='S'?'':'<rect x="75" y="262" width="70" height="9" rx="2" fill="#6b7686" stroke="#fff"/><rect x="106" y="16" width="8" height="248" fill="#6b7686" stroke="#fff"/><rect x="106" y="16" width="104" height="7" fill="#6b7686" stroke="#fff"/><rect x="190" y="23" width="20" height="48" rx="4" fill="#eef1f6" stroke="#334" stroke-width="2"/><line x1="200" y1="71" x2="200" y2="88" stroke="#334" stroke-width="2"/><circle cx="200" cy="82" r="3" fill="none" stroke="#334" stroke-width="2"/><line x1="210" y1="45" x2="232" y2="45" stroke="#99a"/>';
+ const val=(k=='S'?'≈ ':'')+fr(P,P%1?1:0)+' N';
+ const dp=`<rect x="232" y="24" width="160" height="46" rx="8" fill="#fff" stroke="#334"/><text x="312" y="47" text-anchor="middle" font-size="20" font-weight="bold" fill="#1f2a44">${val}</text><text x="312" y="63" text-anchor="middle" font-size="10.5" fill="#334">${k=='S'?'valeur théorique (modèle)':'lecture numérique virtuelle'}</text>`+(k=='S'?'<text x="312" y="86" text-anchor="middle" font-size="11" fill="#ffe2c4">Modèle scientifique :</text><text x="312" y="100" text-anchor="middle" font-size="11" fill="#ffe2c4">attraction à la surface</text>':'');
+ return `<svg viewBox="0 0 400 300" role="img" aria-label="Objet de 2 kg — ${LBL[k]}"><defs><clipPath id="c1"><ellipse cx="200" cy="765" rx="700" ry="500"/></clipPath><radialGradient id="sg" cx=".5" cy=".1" r=".9"><stop offset="0" stop-color="#fff3a0"/><stop offset="1" stop-color="#ff9a00"/></radialGradient></defs><rect width="400" height="300" fill="${bg}"/>${st}${pl}${sup}
+ <rect x="6" y="274" width="64" height="22" rx="6" fill="#fff" opacity=".92"/><text x="38" y="290" text-anchor="middle" font-size="13" fill="#1f2a44" font-weight="bold">${NM[k]}</text>
+ <rect x="180" y="88" width="40" height="40" rx="6" fill="#9aa5b5" stroke="#5b6577" stroke-width="2"/><text x="200" y="101" text-anchor="middle" font-size="12" fill="#1f2a44" font-weight="bold">2 kg</text>
+ <line x1="200" y1="108" x2="200" y2="${tip-12}" stroke="${rc}" stroke-width="5"/><polygon points="191,${tip-13} 209,${tip-13} 200,${tip}" fill="${rc}"/><circle cx="200" cy="108" r="4.5" fill="${rc}" stroke="#fff" stroke-width="1.5"/>
+ <text x="216" y="${108+len/2+4}" font-size="14" fill="${rc}" font-weight="bold" stroke="${bg}" stroke-width="3" paint-order="stroke">Poids</text>${dp}</svg>`}
+function sv2(h,arrow){
+ const y=245-55*(1+h/RT)-8,P=2*g2(h),len=18+34*Math.sqrt(P/19.6),tip=y+len;
+ return `<svg viewBox="0 0 360 310" role="img" aria-label="Objet au-dessus de la Terre"><defs><clipPath id="c2"><circle cx="180" cy="245" r="55"/></clipPath></defs><rect width="360" height="310" fill="#eef4ff"/><circle cx="180" cy="245" r="55" fill="#2f7fd0"/><g clip-path="url(#c2)"><ellipse cx="160" cy="225" rx="22" ry="10" fill="#4caf50"/><ellipse cx="205" cy="265" rx="20" ry="9" fill="#4caf50"/></g>
+ <line x1="180" y1="${y+8}" x2="180" y2="245" stroke="#556" stroke-dasharray="4 3"/><circle cx="180" cy="245" r="3" fill="#111"/><text x="186" y="262" font-size="13" font-weight="bold">O</text>
+ <rect x="172" y="${y-8}" width="16" height="16" rx="3" fill="#9aa5b5" stroke="#5b6577"/>
+ ${arrow?`<line x1="180" y1="${y}" x2="180" y2="${tip-8}" stroke="#d62828" stroke-width="4"/><polygon points="173,${tip-9} 187,${tip-9} 180,${tip}" fill="#d62828"/><circle cx="180" cy="${y}" r="3.5" fill="#d62828" stroke="#fff" stroke-width="1.2"/>`:''}
+ ${arrow?`<g stroke="#1f2a44" fill="#1f2a44" font-size="12"><line x1="270" y1="${y}" x2="270" y2="245"/><line x1="264" y1="${y}" x2="276" y2="${y}"/><line x1="264" y1="245" x2="276" y2="245"/><text x="278" y="${(y+245)/2+4}" stroke="none">Rₜ + h</text>
+ ${h>150?`<line x1="235" y1="190" x2="235" y2="${y}"/><line x1="229" y1="190" x2="241" y2="190"/><line x1="229" y1="${y}" x2="241" y2="${y}"/><text x="215" y="${(190+y)/2+4}" stroke="none">h</text>`:''}</g>`:''}
+ <text x="8" y="300" font-size="11" fill="#445">Schéma non à l'échelle (objet agrandi)</text></svg>`}
+/* ---------- simulations ---------- */
+function sim1(el){S.v=S.v||{};
+ el.innerHTML=`<div class=card><h2>Un même objet, trois astres différents !</h2><p>Choisis un astre pour y placer l'objet et observe le poids.</p><div class=row id=bt></div><div id=sv></div><div class=ro id=ro></div><p class=mut>Masse de l'objet : <b>2 kg</b> · Longueur des flèches : échelle illustrative, non proportionnelle.</p><button class=sec id=rs>Réinitialiser la comparaison</button></div>`;
+ const draw=()=>{const k=S.a;[...$('#bt').children].forEach(b=>b.className=b.dataset.k==k?'':'sec');
+  if(!k){$('#sv').innerHTML='<svg viewBox="0 0 400 300"><rect width=400 height=300 fill=#e8eef8 /><text x=200 y=150 text-anchor=middle fill=#5b6b88>Choisis un astre ci-dessus</text></svg>';$('#ro').innerHTML='Aucun astre choisi.';return}
+  const P=2*G[k];$('#sv').innerHTML=sv1(k);$('#ro').innerHTML=`<b>${LBL[k]}</b> — Masse m = <b>2 kg</b> — Poids = <b>${k=='S'?'≈ ':''}${fr(P,P%1?1:0)} N</b>${k=='S'?'<br><span class=mut>Modèle scientifique : valeur théorique de la force gravitationnelle au niveau de la surface du Soleil (aucun instrument réel).</span>':''}`;};
+ [['T','🌍 '+LBL.T],['L','🌙 '+LBL.L],['S','☀️ '+LBL.S]].forEach(([k,t])=>{const b=mk('button',t,'sec',()=>{S.a=k;S.v[k]=1;draw();if(Object.keys(S.v).length==3&&!done.has(cur))fin()});b.dataset.k=k;$('#bt').append(b)});
+ $('#rs').onclick=()=>{S.a=null;S.v={};draw()};draw();}
+function sim2(el){S.h=S.h||0;S.vis=S.vis||{};
+ el.innerHTML=`<div class=card><h2>Que se passe-t-il lorsqu'on s'éloigne de la Terre ?</h2><p>Déplace le curseur pour modifier l'altitude. Teste en particulier les trois positions proposées.</p><div id=sv></div><label><b>Altitude h au-dessus de la surface terrestre : <span id=hv></span></b></label><input type=range id=rg min=0 max=12742 step=1><div class=row id=qb></div><div class=ro id=ro></div><p class=mut>Masse de l'objet : <b>2 kg</b> · Flèche rouge : force gravitationnelle exercée par la Terre sur l'objet. Sa longueur est illustrative (échelle non linéaire) : elle diminue quand la force diminue, mais seules les valeurs numériques sont exactes.</p><button class=sec id=rs>Réinitialiser</button></div>`;
+ const draw=()=>{const h=+S.h,g=g2(h);$('#rg').value=h;$('#hv').textContent=fr(h,0)+' km';$('#sv').innerHTML=sv2(h,1);
+  $('#ro').innerHTML=`Distance au centre = Rₜ + h = ${fr(RT,0)} + ${fr(h,0)} = <b>${fr(RT+h,0)} km</b><br>Altitude h = <b>${fr(h,0)} km</b><br>Intensité de la pesanteur g(h) = <b>${fr(g,2)} N/kg</b><br>Poids gravitationnel P(h) = <b>${fr(2*g,2)} N</b>`;
+  [0,RT,2*RT].forEach(t=>{if(Math.abs(h-t)<=40)S.vis[t]=1});if(Object.keys(S.vis).length==3&&!done.has(cur))fin()};
+ [0,RT,2*RT].forEach(t=>$('#qb').append(mk('button','h = '+fr(t,0)+' km','sec',()=>{S.h=t;draw()})));
+ $('#rg').oninput=e=>{S.h=+e.target.value;draw()};$('#rs').onclick=()=>{S.h=0;S.vis={};draw()};draw();}
+/* ---------- contenu ---------- */
+const obj='<svg viewBox="0 0 200 70" style="max-width:240px;margin:auto"><rect x=75 y=10 width=50 height=50 rx=8 fill=#9aa5b5 stroke=#5b6577 stroke-width=2 /><text x=100 y=42 text-anchor=middle font-weight=bold fill=#1f2a44>2 kg</text></svg>';
+const steps=[
+{e:0,n:'Hypothèse',r:hyp('h1','Un même objet, trois astres différents !','Un même objet (m = 2 kg) possède-t-il le même poids sur la Terre, la Lune et le Soleil ?',['Oui, car sa masse ne change pas.','Non, son poids peut varier selon l\'astre.','Je ne sais pas encore.'],obj)},
+{e:0,n:'Manipuler',r:sim1},
+{e:0,n:'Tableau',r:tbl('t1','Comparons nos observations !',['Astre','Masse (kg)','Poids (N)'],[{c:['Terre','2'],a:[19.6],t:[.3]},{c:['Lune','2'],a:[3.2],t:[.2]},{c:['Soleil','2'],a:[548],t:[8]}],'Vérifier mes mesures','Retourne à la simulation, sélectionne cet astre et lis le poids affiché.')},
+{e:0,n:'Questions',r:quiz('q1',[
+ {q:'Que remarques-tu concernant la masse de l\'objet lorsqu\'on change d\'astre ?',o:['Elle augmente.','Elle diminue.','Elle reste constante.'],ok:2,g:'Oui : l\'indication « 2 kg » n\'a jamais changé.',b:'Regarde l\'indication « Masse de l\'objet » dans la simulation : a-t-elle bougé ?'},
+ {q:'Que remarques-tu concernant son poids ?',o:['Il reste identique.','Il change selon l\'astre.','Il devient toujours nul.'],ok:1,g:'Exact : 19,6 N, 3,2 N, ≈ 548 N… le poids dépend de l\'astre.',b:'Compare les valeurs de ton tableau : sont-elles toutes égales ? Y en a-t-il une nulle ?'},
+ {q:'Sur quel astre l\'objet possède-t-il le poids le plus élevé parmi les trois étudiés ?',o:['La Terre.','La Lune.','Le Soleil.'],ok:2,g:'Oui : sur le Soleil, l\'attraction est bien plus forte.',b:'Repère la plus grande valeur de ton tableau et l\'astre correspondant.'}])},
+{e:0,n:'Conclusion',r:fill('f1','À toi de compléter !','Choisis les bons mots : constante, varie, augmente.','Lorsqu\'un objet passe d\'un astre à un autre, sa masse reste __, tandis que son poids __ .',['constante','varie'],['constante','varie','augmente'],
+ '<b>Ce que nous avons découvert</b><p>La masse d\'un corps reste constante lorsqu\'on change d\'astre. En revanche, son poids varie, car l\'intensité de la pesanteur <i>g</i> dépend de l\'astre considéré.</p><div class=f><b>P = m × g</b></div><p>À masse constante, plus l\'intensité de la pesanteur est grande, plus le poids du corps est élevé.</p>')},
+{e:1,n:'Hypothèse',r:hyp('h2','Que se passe-t-il lorsqu\'on s\'éloigne de la Terre ?','Un objet possède-t-il la même intensité de poids près du sol et à une grande altitude au-dessus de la Terre ?',['Le poids augmente avec l\'altitude.','Le poids diminue avec l\'altitude.','Le poids reste constant.'],'<div style="max-width:260px;margin:auto">'+sv2(0,0)+'</div>')},
+{e:1,n:'Manipuler',r:sim2},
+{e:1,n:'Tableau',r:tbl('t2','Observons comment le poids varie avec l\'altitude !',['Altitude h (km)','g (N/kg)','P (N)'],[{c:['0'],a:[9.8,19.6],t:[.06,.12]},{c:['6 371'],a:[2.45,4.9],t:[.06,.12]},{c:['12 742'],a:[1.09,2.18],t:[.06,.12]}],'Vérifier mes observations','Place le curseur sur cette altitude et relis g et P (arrondis à 2 décimales).')},
+{e:1,n:'Questions',r:quiz('q2',[
+ {q:'Que remarques-tu lorsque l\'altitude augmente ?',o:['L\'intensité de la pesanteur augmente.','L\'intensité de la pesanteur diminue.','L\'intensité de la pesanteur reste constante.'],ok:1,g:'Oui : g passe de 9,8 à 2,45 puis ≈ 1,09 N/kg.',b:'Regarde la colonne g de ton tableau quand h augmente.'},
+ {q:'Lorsque l\'objet s\'éloigne de la Terre, que devient son poids ?',o:['Il augmente.','Il diminue.','Il reste identique.'],ok:1,g:'Exact : la flèche rouge raccourcit et P diminue (la masse, elle, reste 2 kg).',b:'Observe la longueur de la flèche rouge quand tu montes avec le curseur.'},
+ {q:'Quand l\'altitude passe de 0 km à 6 371 km, la distance au centre de la Terre double. Que devient approximativement g ?',o:['Elle est divisée par 2.','Elle est divisée par 4.','Elle est multipliée par 4.'],ok:1,g:'Oui : distance × 2 ⇒ g ÷ 2² = ÷ 4 (9,8 → 2,45 N/kg), comme dans la loi de Newton où la force varie en 1/d².',b:'Compare dans ton tableau 9,8 et 2,45 : combien de fois plus petit ? Pense à la loi de Newton en 1/d².'}])},
+{e:1,n:'Conclusion',r:fill('f2','Construisons notre conclusion !','Choisis : augmente ou diminue.','Lorsque l\'altitude augmente, la distance entre l\'objet et le centre de la Terre __ . L\'intensité de la pesanteur __ . Par conséquent, le poids de l\'objet __ .',['augmente','diminue','diminue'],['augmente','diminue'],
+ '<b>L\'intensité de la pesanteur terrestre diminue lorsque l\'altitude augmente.</b><div class=f>g(h) = G × Mₜ / (Rₜ + h)²</div><p><i>g(h)</i> : intensité de la pesanteur à l\'altitude h · <i>G</i> : constante de gravitation universelle · <i>Mₜ</i> : masse de la Terre · <i>Rₜ</i> : rayon de la Terre · <i>h</i> : altitude au-dessus de la surface.</p><p>Dans cette formule (unités SI), les longueurs sont en <b>mètres</b>. Plus la distance Rₜ + h augmente, plus g(h) diminue.</p>')},
+{e:2,n:'Synthèse',r:el=>{done.add(cur);chrome();el.innerHTML='<div class=card><h2>Ce que nous avons découvert</h2><p>Le poids d\'un corps dépend de sa masse et de l\'intensité de la pesanteur.</p><p>La masse d\'un corps reste constante lorsqu\'il change de lieu.</p><p>En revanche, son poids varie selon l\'astre et selon l\'altitude.</p><p>L\'intensité de la pesanteur dépend notamment de la masse de l\'astre et de la distance à son centre.</p><div class=f><b>P = m × g</b></div><div class=f><b>g(h) = G × Mₜ / (Rₜ + h)²</b></div><button class=sec id=rr>Recommencer tout</button></div>';$('#rr').onclick=()=>{done.clear();S={};go(0)}}}
+];
+render();
+</script></body></html>

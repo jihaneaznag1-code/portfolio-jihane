@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>De quoi dépend la force gravitationnelle ?</title>
+<style>
+:root{--bg:#f3f7fb;--card:#fff;--ink:#1f2a3a;--mut:#5d6b7e;--line:#dce5ef;--a:#2f6fdb;--b:#e8830c;--d:#12877a;--ok:#1b8a4b;--no:#c0392b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:clamp(1.35rem,4.5vw,1.9rem);margin:8px 0 4px;line-height:1.25}
+.sub{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+svg{display:block;width:100%;height:auto;max-width:100%}
+.force{text-align:center;margin-top:6px}
+.force b{display:inline-block;background:#eef3fb;border-radius:999px;padding:6px 16px;font-size:1.1rem}
+.note{color:var(--mut);font-size:.85rem;margin:6px 0 0;text-align:center}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.ctrl{border:2px solid var(--c);border-radius:12px;padding:10px 12px;background:var(--bg2)}
+.ctrl h3{margin:0 0 6px;font-size:1rem;color:var(--c)}
+.row{display:flex;align-items:center;gap:8px}
+.row output{min-width:2ch;text-align:center;font-weight:700;font-size:1.3rem;color:var(--c)}
+.ctrl button{width:44px;height:44px;border-radius:50%;border:2px solid var(--c);background:#fff;color:var(--c);font-size:1.5rem;line-height:1;cursor:pointer;flex:none}
+.ctrl button:disabled{opacity:.35;cursor:not-allowed}
+.ctrl button:focus-visible,input:focus-visible,.btn:focus-visible,textarea:focus-visible{outline:3px solid #7aa7ff;outline-offset:2px}
+input[type=range]{flex:1;min-width:0;height:36px;accent-color:var(--c);margin:0}
+.ca{--c:var(--a);--bg2:#f2f7ff}.cb{--c:var(--b);--bg2:#fff8ee}.cd{--c:var(--d);--bg2:#effaf8}
+h2{font-size:1.15rem;margin:0 0 6px}
+.consigne{background:#fff8e1;border-left:4px solid #f0b429;padding:8px 10px;border-radius:6px;margin:6px 0 10px}
+.q{margin:10px 0}
+.q p{margin:0 0 4px;font-weight:600}
+.opt{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:4px 0;cursor:pointer;min-height:44px}
+.opt input{width:20px;height:20px;margin:0}
+textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;resize:vertical}
+.btn{background:#27456f;color:#fff;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer;min-height:44px;margin-top:6px}
+.btn.alt{background:#fff;color:#27456f;border:2px solid #27456f}
+.fb{display:none;margin-top:8px;padding:10px 12px;border-radius:10px}
+.fb.show{display:block}.fb.ok{background:#e8f6ee;color:#14532d}.fb.ko{background:#fdecea;color:#7a1f16}
+.hidden{display:none}
+.rule{background:#eaf6f3;border:2px solid var(--d)}
+.formula{font-size:1.4rem;text-align:center;font-weight:700;background:#fff;border-radius:10px;padding:10px;margin:8px 0;overflow-x:auto}
+.sel{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.sel label{border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px}
+.foot{text-align:center;margin:8px 0 24px}
+ul{margin:6px 0;padding-left:22px}
+</style>
+</head>
+<body>
+<main>
+<h1>De quoi dépend la force gravitationnelle ?</h1>
+<p class="sub">Manipule la simulation, observe les flèches, compare, puis construis la règle.</p>
+
+<section class="card" aria-label="Simulation">
+<svg id="sim" viewBox="0 0 700 300" role="img" aria-label="Deux sphères A et B reliées par deux flèches de force attractive">
+ <defs>
+  <radialGradient id="gA" cx="35%" cy="30%"><stop offset="0" stop-color="#cfe2ff"/><stop offset="1" stop-color="#6c9cf0"/></radialGradient>
+  <radialGradient id="gB" cx="35%" cy="30%"><stop offset="0" stop-color="#ffe3bd"/><stop offset="1" stop-color="#f4a94a"/></radialGradient>
+ </defs>
+ <line id="gl1" stroke="#9db0c6" stroke-dasharray="4 4"/><line id="gl2" stroke="#9db0c6" stroke-dasharray="4 4"/>
+ <line id="dl" stroke="#12877a" stroke-width="3"/><line id="dt1" stroke="#12877a" stroke-width="3"/><line id="dt2" stroke="#12877a" stroke-width="3"/>
+ <text id="dtxt" text-anchor="middle" font-size="17" font-weight="700" fill="#12877a"></text>
+ <circle id="cA" fill="url(#gA)" stroke="#2f6fdb" stroke-width="2"/>
+ <circle id="cB" fill="url(#gB)" stroke="#e8830c" stroke-width="2"/>
+ <line id="hA" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".85"/>
+ <line id="hB" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".85"/>
+ <line id="fA" stroke="#1d4fb3" stroke-width="6" stroke-linecap="round"/>
+ <line id="fB" stroke="#c46a00" stroke-width="6" stroke-linecap="round"/>
+ <polygon id="pA" fill="#1d4fb3" stroke="#fff" stroke-width="2" paint-order="stroke"/>
+ <polygon id="pB" fill="#c46a00" stroke="#fff" stroke-width="2" paint-order="stroke"/>
+ <circle id="oA" r="4" fill="#fff" stroke="#1d4fb3" stroke-width="2"/>
+ <circle id="oB" r="4" fill="#fff" stroke="#c46a00" stroke-width="2"/>
+ <text id="nA" text-anchor="middle" font-size="17" font-weight="700" fill="#2f6fdb"></text>
+ <text id="mA" text-anchor="middle" font-size="14" fill="#1f2a3a"></text>
+ <text id="nB" text-anchor="middle" font-size="17" font-weight="700" fill="#e8830c"></text>
+ <text id="mB" text-anchor="middle" font-size="14" fill="#1f2a3a"></text>
+</svg>
+<div class="force" aria-live="polite">Intensité relative de la force : <b id="fval"></b></div>
+<p class="note">Flèche bleue : force de B sur A. Flèche orange : force de A sur B. Les flèches sont légèrement décalées pour rester lisibles ; tailles des sphères illustratives. Valeur normalisée, pas en newtons.</p>
+</section>
+
+<section class="card" aria-label="Paramètres">
+<div class="ctrls">
+ <div class="ctrl ca"><h3>Masse de l'objet A</h3><div class="row">
+  <button type="button" data-k="a" data-s="-1" aria-label="Diminuer la masse de A">−</button>
+  <input type="range" id="ra" min="1" max="10" step="1" value="5" aria-label="Masse de A">
+  <button type="button" data-k="a" data-s="1" aria-label="Augmenter la masse de A">+</button>
+  <output id="oa">5</output></div></div>
+ <div class="ctrl cb"><h3>Masse de l'objet B</h3><div class="row">
+  <button type="button" data-k="b" data-s="-1" aria-label="Diminuer la masse de B">−</button>
+  <input type="range" id="rb" min="1" max="10" step="1" value="5" aria-label="Masse de B">
+  <button type="button" data-k="b" data-s="1" aria-label="Augmenter la masse de B">+</button>
+  <output id="ob">5</output></div></div>
+ <div class="ctrl cd"><h3>Distance d entre les centres</h3><div class="row">
+  <button type="button" data-k="d" data-s="-1" aria-label="Diminuer la distance">−</button>
+  <input type="range" id="rd" min="1" max="10" step="1" value="5" aria-label="Distance entre les centres">
+  <button type="button" data-k="d" data-s="1" aria-label="Augmenter la distance">+</button>
+  <output id="od">5</output></div></div>
+</div>
+</section>
+
+<section class="card" id="e1">
+<h2>🔎 Enquête 1 — La masse joue-t-elle un rôle ?</h2>
+<div class="consigne">Garde la distance constante. Modifie uniquement la masse de l'objet A. Observe les flèches représentant les forces.</div>
+<div class="q"><p>Question 1 : Que remarques-tu lorsque la masse de l'objet A augmente ?</p>
+ <label class="opt"><input type="radio" name="e1" value="A"> A. Les flèches s'allongent.</label>
+ <label class="opt"><input type="radio" name="e1" value="B"> B. Les flèches raccourcissent.</label>
+ <label class="opt"><input type="radio" name="e1" value="C"> C. Les flèches ne changent pas.</label></div>
+<div class="q"><p>Question 2 : À ton avis, quel lien existe-t-il entre la masse et l'intensité de l'attraction gravitationnelle ?</p>
+ <textarea id="t1" placeholder="Mon observation : …" aria-label="Mon observation sur la masse"></textarea></div>
+<button class="btn" type="button" data-check="e1">Vérifier ma réponse</button>
+<div class="fb" id="f1" role="status"></div>
+</section>
+
+<section class="card" id="e2">
+<h2>🔎 Enquête 2 — La distance joue-t-elle un rôle ?</h2>
+<div class="consigne">Garde les masses constantes. Modifie uniquement la distance entre les deux objets. Observe les flèches.</div>
+<div class="q"><p>Question 1 : Que remarques-tu lorsque la distance augmente ?</p>
+ <label class="opt"><input type="radio" name="e2" value="A"> A. Les flèches s'allongent.</label>
+ <label class="opt"><input type="radio" name="e2" value="B"> B. Les flèches raccourcissent.</label>
+ <label class="opt"><input type="radio" name="e2" value="C"> C. Les flèches restent identiques.</label></div>
+<div class="q"><p>Question 2 : À ton avis, quel lien existe-t-il entre la distance et l'intensité de l'attraction gravitationnelle ?</p>
+ <textarea id="t2" placeholder="Mon observation : …" aria-label="Mon observation sur la distance"></textarea></div>
+<button class="btn" type="button" data-check="e2">Vérifier ma réponse</button>
+<div class="fb" id="f2" role="status"></div>
+</section>
+
+<section class="card hidden" id="rs">
+<h2>🧠 Construisons notre règle</h2>
+<div class="q"><p>Lorsque la masse d'un des corps augmente, l'intensité de la force gravitationnelle …</p>
+ <div class="sel">
+  <label><input type="radio" name="r1" value="up"> augmente</label>
+  <label><input type="radio" name="r1" value="down"> diminue</label>
+  <label><input type="radio" name="r1" value="same"> reste constante</label></div></div>
+<div class="q"><p>Lorsque la distance entre les deux corps augmente, l'intensité de la force gravitationnelle …</p>
+ <div class="sel">
+  <label><input type="radio" name="r2" value="up"> augmente</label>
+  <label><input type="radio" name="r2" value="down"> diminue</label>
+  <label><input type="radio" name="r2" value="same"> reste constante</label></div></div>
+<button class="btn" type="button" id="reveal">Découvrir la règle construite</button>
+<div class="fb" id="fr" role="status"></div>
+</section>
+
+<section class="card rule hidden" id="final">
+<h2>Ce que nous venons de découvrir</h2>
+<p>L'intensité de la force gravitationnelle :</p>
+<ul><li>augmente lorsque la masse d'un des corps augmente ;</li>
+<li>diminue lorsque la distance entre les corps augmente.</li></ul>
+<p>La force gravitationnelle dépend donc des masses des deux objets et de la distance qui sépare leurs centres.</p>
+<h2>La loi de gravitation universelle de Newton</h2>
+<div class="formula">F = G × (m<sub>A</sub> × m<sub>B</sub>) / d²</div>
+<ul><li><b>F</b> : intensité de la force gravitationnelle, en newtons (N).</li>
+<li><b>G</b> : constante de gravitation universelle.</li>
+<li><b>m<sub>A</sub></b> et <b>m<sub>B</sub></b> : masses des deux corps, en kilogrammes (kg).</li>
+<li><b>d</b> : distance entre les centres des deux corps, en mètres (m).</li></ul>
+</section>
+
+<div class="foot"><button class="btn alt" type="button" id="reset">Réinitialiser la simulation</button></div>
+</main>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var INIT=5, S={a:INIT,b:INIT,d:INIT}, V={a:INIT,b:INIT,d:INIT}, raf=0;
+var CY=150, OFF=12;
+var fmt=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:3});
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function force(a,b,d){return a*b/(d*d)}
+// échelle logarithmique : de 0,01 à 100 -> longueur de 12 à 120 (unités SVG)
+function len(f){return 12+108*(Math.log10(f)+2)/4}
+function set(id,o){var e=$(id);for(var k in o)e.setAttribute(k,o[k])}
+
+function draw(v){
+  var dist=140+v.d*42, ax=350-dist/2, bx=350+dist/2;
+  var ra=18+v.a*2.7, rb=18+v.b*2.7, L=len(force(v.a,v.b,v.d));
+  var ya=CY-OFF, yb=CY+OFF, H=10;
+  set('cA',{cx:ax,cy:CY,r:ra}); set('cB',{cx:bx,cy:CY,r:rb});
+  set('oA',{cx:ax,cy:ya}); set('oB',{cx:bx,cy:yb});
+  set('fA',{x1:ax,y1:ya,x2:ax+L-H,y2:ya}); set('hA',{x1:ax,y1:ya,x2:ax+L-H,y2:ya});
+  set('pA',{points:(ax+L)+','+ya+' '+(ax+L-H-4)+','+(ya-8)+' '+(ax+L-H-4)+','+(ya+8)});
+  set('fB',{x1:bx,y1:yb,x2:bx-L+H,y2:yb}); set('hB',{x1:bx,y1:yb,x2:bx-L+H,y2:yb});
+  set('pB',{points:(bx-L)+','+yb+' '+(bx-L+H+4)+','+(yb-8)+' '+(bx-L+H+4)+','+(yb+8)});
+  set('gl1',{x1:ax,y1:CY,x2:ax,y2:262}); set('gl2',{x1:bx,y1:CY,x2:bx,y2:262});
+  set('dl',{x1:ax,y1:262,x2:bx,y2:262});
+  set('dt1',{x1:ax,y1:254,x2:ax,y2:270}); set('dt2',{x1:bx,y1:254,x2:bx,y2:270});
+  set('dtxt',{x:350,y:288}); 
+  set('nA',{x:ax,y:34}); set('mA',{x:ax,y:54});
+  set('nB',{x:bx,y:34}); set('mB',{x:bx,y:54});
+}
+function labels(){
+  $('nA').textContent='Objet A'; $('nB').textContent='Objet B';
+  $('mA').textContent='Masse de A : '+S.a; $('mB').textContent='Masse de B : '+S.b;
+  $('dtxt').textContent='Distance d entre les centres : '+S.d;
+  $('oa').textContent=S.a; $('ob').textContent=S.b; $('od').textContent=S.d;
+  $('ra').value=S.a; $('rb').value=S.b; $('rd').value=S.d;
+  $('fval').textContent=fmt.format(force(S.a,S.b,S.d));
+  document.querySelectorAll('.ctrl button').forEach(function(b){
+    var s=+b.dataset.s, v=S[b.dataset.k]; b.disabled=(s<0&&v<=1)||(s>0&&v>=10);
+  });
+}
+// animation courte, lancée uniquement par une action de l'élève
+function go(){
+  cancelAnimationFrame(raf);
+  var from={a:V.a,b:V.b,d:V.d}, t0=performance.now(), D=reduce?0:280;
+  function step(t){
+    var k=D?Math.min(1,(t-t0)/D):1, e=1-Math.pow(1-k,3);
+    for(var key in S)V[key]=from[key]+(S[key]-from[key])*e;
+    draw(V);
+    if(k<1)raf=requestAnimationFrame(step);
+  }
+  raf=requestAnimationFrame(step);
+}
+function setParam(k,val){
+  val=Math.max(1,Math.min(10,Math.round(val)));
+  if(val===S[k])return;
+  S[k]=val; labels(); go();
+}
+document.querySelectorAll('.ctrl button').forEach(function(b){
+  b.addEventListener('click',function(){setParam(b.dataset.k,S[b.dataset.k]+ +b.dataset.s)});
+});
+[['ra','a'],['rb','b'],['rd','d']].forEach(function(p){
+  $(p[0]).addEventListener('input',function(){setParam(p[1],+this.value)});
+});
+
+// ---- Enquêtes ----
+var done={e1:false,e2:false};
+var MSG={
+ e1:{ok:"✅ Bien vu : quand la masse de A augmente, les deux flèches s'allongent. L'attraction est plus intense. Teste aussi la masse de B : observes-tu la même chose ?",
+     ko:"❌ Pas tout à fait. Garde la distance constante, augmente la masse de A avec le bouton + et regarde la longueur des deux flèches. Puis réessaie."},
+ e2:{ok:"✅ Bien vu : quand la distance augmente, les deux flèches raccourcissent. L'attraction est moins intense quand les objets sont plus éloignés.",
+     ko:"❌ Pas tout à fait. Garde les masses constantes, augmente la distance avec le bouton + et regarde la longueur des deux flèches. Puis réessaie."}
+};
+function show(id,cls,txt){var f=$(id);f.className='fb show '+cls;f.textContent=txt}
+document.querySelectorAll('[data-check]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var e=btn.dataset.check, n=e==='e1'?'1':'2';
+    var r=document.querySelector('input[name='+e+']:checked');
+    if(!r){show('f'+n,'ko',"Choisis une réponse à la question 1.");return}
+    if(r.value!=='A'&&e==='e1'||r.value!=='B'&&e==='e2'){done[e]=false;show('f'+n,'ko',MSG[e].ko);return}
+    if(!$('t'+n).value.trim()){done[e]=false;show('f'+n,'ko',"Bonne réponse à la question 1. Écris maintenant ton observation pour la question 2.");return}
+    done[e]=true; show('f'+n,'ok',MSG[e].ok);
+    if(done.e1&&done.e2)$('rs').classList.remove('hidden');
+  });
+});
+
+// ---- Règle ----
+$('reveal').addEventListener('click',function(){
+  var a=document.querySelector('input[name=r1]:checked'), b=document.querySelector('input[name=r2]:checked');
+  if(!a||!b){show('fr','ko',"Complète les deux phrases avant de découvrir la règle.");return}
+  if(a.value!=='up'||b.value!=='down'){
+    show('fr','ko',"Relis tes observations des deux enquêtes (longueur des flèches) et modifie ta réponse.");return}
+  show('fr','ok',"✅ Tes réponses sont cohérentes avec tes observations.");
+  $('final').classList.remove('hidden');
+  $('final').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});
+});
+
+// ---- Réinitialisation ----
+$('reset').addEventListener('click',function(){
+  S.a=S.b=S.d=INIT; labels(); go();
+  document.querySelectorAll('input[type=radio]').forEach(function(r){r.checked=false});
+  $('t1').value=''; $('t2').value='';
+  document.querySelectorAll('.fb').forEach(function(f){f.className='fb';f.textContent=''});
+  done.e1=done.e2=false;
+  $('rs').classList.add('hidden'); $('final').classList.add('hidden');
+  window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+});
+
+labels(); draw(V);
+})();
+</script>
+</body>
+</html>
